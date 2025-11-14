@@ -4,488 +4,247 @@
 <div class="transaksi-container">
     {{-- Header Section --}}
     <div class="page-header">
-        <div class="header-left">
-            <a href="{{ route('transaksis.index') }}" class="btn-back">
-                <i class="fas fa-arrow-left"></i>
-            </a>
-            <div>
-                <h1 class="page-title">Tambah Transaksi</h1>
-                <p class="page-subtitle">Buat transaksi pembayaran baru</p>
-            </div>
-        </div>
+        <h1>Tambah Transaksi</h1>
+        <a href="{{ route('transaksis.index') }}" class="btn-back">Kembali</a>
     </div>
 
     {{-- Form Section --}}
-    <div class="form-container">
-        <div class="form-card">
-            <form action="{{ route('transaksis.store') }}" method="POST">
-                @csrf
+    <div class="form-card">
+        <form action="{{ route('transaksis.store') }}" method="POST">
+            @csrf
 
-                {{-- Pilih Pesanan --}}
-                <div class="form-group">
-                    <label for="pesanan_id" class="form-label">
-                        <i class="fas fa-receipt"></i>
-                        Pilih Pesanan
-                    </label>
-                    <select name="pesanan_id" id="pesanan_id" required
-                        class="form-select @error('pesanan_id') error @enderror">
-                        <option value="">-- Pilih Pesanan --</option>
-                        @foreach ($pesanans as $pesanan)
-                            <option value="{{ $pesanan->id }}"
-                                data-total="{{ $pesanan->total }}"
-                                data-meja="{{ $pesanan->meja->nomor ?? '-' }}">
-                                Meja {{ $pesanan->meja->nomor ?? '-' }} — Rp{{ number_format($pesanan->total, 0, ',', '.') }}
-                            </option>
-                        @endforeach
-                    </select>
-                    @error('pesanan_id')
-                        <span class="error-message">{{ $message }}</span>
-                    @enderror
-                </div>
-                
-
-                {{-- Divider --}}
-                <div class="form-divider"></div>
-
-                {{-- Total Pesanan --}}
-                <div class="form-group">
-                    <label for="total" class="form-label">
-                        <i class="fas fa-calculator"></i>
-                        Total Pesanan
-                    </label>
-                    <div class="input-group">
-                        <span class="currency-symbol">Rp</span>
-                        <input type="number" id="total" name="total"
-                            class="form-input input-currency"
-                            placeholder="0"
-                            readonly>
-                    </div>
-                    <p class="input-hint">Otomatis dari pesanan yang dipilih</p>
-                </div>
-
-                {{-- Jumlah Uang Diterima --}}
-                <div class="form-group">
-                    <label for="bayar" class="form-label">
-                        <i class="fas fa-hand-holding-usd"></i>
-                        Jumlah Uang Diterima
-                    </label>
-                    <div class="input-group">
-                        <span class="currency-symbol">Rp</span>
-                        <input type="number" id="bayar" name="bayar" required
-                            class="form-input input-currency @error('bayar') error @enderror"
-                            placeholder="0"
-                            min="0">
-                    </div>
-                    @error('bayar')
-                        <span class="error-message">{{ $message }}</span>
-                    @enderror
-                </div>
-
-                {{-- Kembalian Preview --}}
-                <div class="form-group">
-                    <div class="change-preview">
-                        <div class="change-item">
-                            <span class="change-label">Kembalian:</span>
-                            <span class="change-amount" id="changeAmount">Rp 0</span>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Action Buttons --}}
-                <div class="form-actions">
-                    <a href="{{ route('transaksis.index') }}" class="btn-cancel">
-                        <i class="fas fa-times"></i>
-                        Batal
-                    </a>
-                    <button type="submit" class="btn-submit">
-                        <i class="fas fa-check"></i>
-                        Simpan Transaksi
-                    </button>
-                </div>
-            </form>
-        </div>
-
-        {{-- Info Panel --}}
-        <div class="info-panel">
-            <div class="info-card">
-                <div class="info-icon">
-                    <i class="fas fa-info-circle"></i>
-                </div>
-                <h3>Informasi</h3>
-                <p>Pastikan semua data sudah benar sebelum menyimpan transaksi.</p>
-                <ul class="info-list">
-                    <li><i class="fas fa-check"></i> Pilih pesanan dengan benar</li>
-                    <li><i class="fas fa-check"></i> Tentukan metode pembayaran</li>
-                    <li><i class="fas fa-check"></i> Masukkan jumlah uang yang diterima</li>
-                    <li><i class="fas fa-check"></i> Verifikasi kembalian otomatis</li>
-                </ul>
+            {{-- Pilih Pesanan --}}
+            <div class="form-group">
+                <label for="pesanan_id">Pilih Pesanan</label>
+                <select name="pesanan_id" id="pesanan_id" required
+                    class="form-control @error('pesanan_id') error @enderror">
+                    <option value="">-- Pilih Pesanan --</option>
+                    @foreach ($pesanans as $pesanan)
+                        <option value="{{ $pesanan->id }}"
+                            data-total="{{ $pesanan->total }}"
+                            data-meja="{{ $pesanan->meja->nomor ?? '-' }}">
+                            Meja {{ $pesanan->meja->nomor ?? '-' }} — Rp {{ number_format($pesanan->total, 0, ',', '.') }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('pesanan_id')
+                    <span class="error-message">{{ $message }}</span>
+                @enderror
             </div>
-        </div>
+
+            {{-- Total Pesanan --}}
+            <div class="form-group">
+                <label for="total">Total Pesanan</label>
+                <input type="number" id="total" name="total"
+                    class="form-control"
+                    placeholder="0"
+                    readonly>
+                <small>Otomatis dari pesanan yang dipilih</small>
+            </div>
+
+            {{-- Jumlah Uang Diterima --}}
+            <div class="form-group">
+                <label for="bayar">Jumlah Uang Diterima</label>
+                <input type="number" id="bayar" name="bayar" required
+                    class="form-control @error('bayar') error @enderror"
+                    placeholder="0"
+                    min="0">
+                @error('bayar')
+                    <span class="error-message">{{ $message }}</span>
+                @enderror
+            </div>
+
+            {{-- Kembalian Preview --}}
+            <div class="form-group">
+                <div class="change-preview">
+                    <strong>Kembalian:</strong>
+                    <strong id="changeAmount">Rp 0</strong>
+                </div>
+            </div>
+
+            {{-- Action Buttons --}}
+            <div class="form-actions">
+                <a href="{{ route('transaksis.index') }}" class="btn-cancel">Batal</a>
+                <button type="submit" class="btn-submit">Simpan Transaksi</button>
+            </div>
+        </form>
     </div>
 </div>
 
 <style>
     .transaksi-container {
-        max-width: 1200px;
+        max-width: 600px;
         margin: 0 auto;
+        padding: 20px;
     }
 
-    /* Page Header */
+    /* Header */
     .page-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 30px;
-        flex-wrap: wrap;
-        gap: 20px;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #ddd;
     }
 
-    .header-left {
-        display: flex;
-        align-items: center;
-        gap: 20px;
+    .page-header h1 {
+        font-size: 24px;
+        margin: 0;
+        color: #333;
     }
 
     .btn-back {
-        width: 45px;
-        height: 45px;
-        border-radius: 12px;
-        background: white;
-        border: 2px solid #e2e8f0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #64748b;
+        background: #6c757d;
+        color: white;
+        padding: 8px 16px;
         text-decoration: none;
-        transition: all 0.3s ease;
+        border-radius: 4px;
+        font-size: 14px;
     }
 
     .btn-back:hover {
-        background: #667eea;
+        background: #5a6268;
         color: white;
-        border-color: #667eea;
-        transform: translateX(-3px);
     }
 
-    .page-title {
-        font-size: 32px;
-        font-weight: 700;
-        color: #1e293b;
-        margin: 0;
-    }
-
-    .page-subtitle {
-        color: #64748b;
-        font-size: 14px;
-        margin: 5px 0 0 0;
-    }
-
-    /* Form Container */
-    .form-container {
-        display: grid;
-        grid-template-columns: 1fr 320px;
-        gap: 25px;
-    }
-
+    /* Form Card */
     .form-card {
         background: white;
-        border-radius: 16px;
-        padding: 30px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 25px;
     }
 
     /* Form Elements */
     .form-group {
-        margin-bottom: 25px;
+        margin-bottom: 20px;
     }
 
-    .form-label {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 15px;
+    .form-group label {
+        display: block;
         font-weight: 600;
-        color: #1e293b;
-        margin-bottom: 12px;
+        color: #333;
+        margin-bottom: 8px;
+        font-size: 14px;
     }
 
-    .form-label i {
-        color: #667eea;
-    }
-
-    .form-select,
-    .form-input {
+    .form-control {
         width: 100%;
-        padding: 12px 16px;
-        border: 2px solid #e2e8f0;
-        border-radius: 10px;
-        font-size: 15px;
-        font-family: inherit;
-        transition: all 0.3s ease;
-        background: white;
-        color: #1e293b;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
     }
 
-    .form-select:focus,
-    .form-input:focus {
+    .form-control:focus {
         outline: none;
-        border-color: #667eea;
-        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        border-color: #999;
     }
 
-    .form-select:hover {
-        border-color: #cbd5e1;
+    .form-control.error {
+        border-color: #dc3545;
     }
 
-    .form-select.error,
-    .form-input.error {
-        border-color: #ef4444;
+    .form-control[readonly] {
+        background: #f8f9fa;
+        color: #666;
+    }
+
+    small {
+        display: block;
+        color: #666;
+        font-size: 12px;
+        margin-top: 5px;
     }
 
     .error-message {
         display: block;
-        color: #ef4444;
+        color: #dc3545;
         font-size: 13px;
-        margin-top: 6px;
-        font-weight: 500;
-    }
-
-    /* Payment Methods */
-    .payment-methods {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 15px;
-    }
-
-    .payment-option input[type="radio"] {
-        display: none;
-    }
-
-    .payment-label {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        padding: 16px;
-        border: 2px solid #e2e8f0;
-        border-radius: 12px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        background: white;
-    }
-
-    .payment-option input[type="radio"]:checked + .payment-label {
-        border-color: #667eea;
-        background: rgba(102, 126, 234, 0.05);
-    }
-
-    .payment-label i {
-        font-size: 24px;
-        color: #667eea;
-    }
-
-    .payment-label:hover {
-        border-color: #667eea;
-        background: rgba(102, 126, 234, 0.02);
-    }
-
-    .method-name {
-        font-weight: 600;
-        color: #1e293b;
-        margin: 0 0 4px 0;
-        font-size: 14px;
-    }
-
-    .method-desc {
-        font-size: 12px;
-        color: #94a3b8;
-        margin: 0;
-    }
-
-    /* Form Divider */
-    .form-divider {
-        height: 1px;
-        background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
-        margin: 30px 0;
-    }
-
-    /* Input Group */
-    .input-group {
-        position: relative;
-        display: flex;
-        align-items: center;
-    }
-
-    .currency-symbol {
-        position: absolute;
-        left: 16px;
-        color: #94a3b8;
-        font-weight: 600;
-        pointer-events: none;
-    }
-
-    .input-currency {
-        padding-left: 50px !important;
-    }
-
-    .input-hint {
-        font-size: 13px;
-        color: #94a3b8;
-        margin-top: 6px;
-        margin-bottom: 0;
+        margin-top: 5px;
     }
 
     /* Change Preview */
     .change-preview {
-        background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%);
-        border: 2px solid #e0e7ff;
-        border-radius: 12px;
-        padding: 16px;
-    }
-
-    .change-item {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        background: #f8f9fa;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 15px;
     }
 
-    .change-label {
-        font-weight: 600;
-        color: #1e293b;
+    .change-preview strong {
+        font-size: 16px;
     }
 
-    .change-amount {
+    #changeAmount {
+        color: #28a745;
         font-size: 18px;
-        font-weight: 700;
-        color: #10b981;
     }
 
     /* Action Buttons */
     .form-actions {
         display: flex;
-        gap: 12px;
-        margin-top: 30px;
+        gap: 10px;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #ddd;
     }
 
     .btn-cancel,
     .btn-submit {
         flex: 1;
-        padding: 14px 24px;
+        padding: 10px 20px;
         border: none;
-        border-radius: 10px;
-        font-size: 15px;
-        font-weight: 600;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 500;
         cursor: pointer;
-        transition: all 0.3s ease;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
         text-decoration: none;
+        text-align: center;
     }
 
     .btn-cancel {
-        background: #f1f5f9;
-        color: #64748b;
-        border: 2px solid #e2e8f0;
+        background: #6c757d;
+        color: white;
     }
 
     .btn-cancel:hover {
-        background: #e2e8f0;
-        border-color: #cbd5e1;
+        background: #5a6268;
+        color: white;
     }
 
     .btn-submit {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: #28a745;
         color: white;
-        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
     }
 
     .btn-submit:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-        color: white;
-    }
-
-    /* Info Panel */
-    .info-panel {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    .info-card {
-        background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%);
-        border: 2px solid #e0e7ff;
-        border-radius: 16px;
-        padding: 20px;
-    }
-
-    .info-icon {
-        width: 50px;
-        height: 50px;
-        background: #667eea;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-size: 24px;
-        margin-bottom: 15px;
-    }
-
-    .info-card h3 {
-        color: #1e293b;
-        font-size: 16px;
-        margin: 0 0 10px 0;
-    }
-
-    .info-card p {
-        color: #64748b;
-        font-size: 14px;
-        margin: 0 0 15px 0;
-    }
-
-    .info-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-    }
-
-    .info-list li {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 0;
-        color: #64748b;
-        font-size: 14px;
-    }
-
-    .info-list i {
-        color: #10b981;
+        background: #218838;
     }
 
     /* Responsive */
     @media (max-width: 768px) {
+        .transaksi-container {
+            padding: 15px;
+        }
+
         .page-header {
             flex-direction: column;
-            align-items: stretch;
-        }
-
-        .header-left {
-            flex-direction: column;
             align-items: flex-start;
+            gap: 15px;
         }
 
-        .form-container {
-            grid-template-columns: 1fr;
+        .btn-back {
+            width: 100%;
+            text-align: center;
         }
 
         .form-card {
             padding: 20px;
-        }
-
-        .payment-methods {
-            grid-template-columns: 1fr;
         }
 
         .form-actions {
@@ -517,10 +276,10 @@
 
             if (change >= 0) {
                 changeAmount.textContent = 'Rp ' + formatCurrency(change);
-                changeAmount.style.color = '#10b981';
+                changeAmount.style.color = '#28a745';
             } else {
-                changeAmount.textContent = 'Rp ' + formatCurrency(Math.abs(change));
-                changeAmount.style.color = '#ef4444';
+                changeAmount.textContent = 'Kurang Rp ' + formatCurrency(Math.abs(change));
+                changeAmount.style.color = '#dc3545';
             }
         }
 
@@ -529,4 +288,4 @@
         }
     });
 </script>
-@endsection
+@endsection 

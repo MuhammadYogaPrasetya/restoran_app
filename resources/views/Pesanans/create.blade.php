@@ -4,177 +4,98 @@
 <div class="pesanan-create-container">
     {{-- Header --}}
     <div class="page-header">
-        <div class="header-left">
-            <a href="{{ route('pesanans.index') }}" class="btn-back">
-                <i class="fas fa-arrow-left"></i>
-            </a>
-            <div>
-                <h1 class="page-title">Buat Pesanan Baru</h1>
-                <p class="page-subtitle">Tambahkan pesanan pelanggan</p>
-            </div>
-        </div>
+        <h1>Buat Pesanan Baru</h1>
+        <a href="{{ route('pesanans.index') }}" class="btn-back">Kembali</a>
     </div>
 
     <form action="{{ route('pesanans.store') }}" method="POST" id="pesananForm">
         @csrf
 
-        <div class="form-layout">
-            {{-- Left Section - Form Info --}}
-            <div class="form-section">
-                {{-- Pilih Meja --}}
-                <div class="form-group">
-                    <label class="form-label">
-                        <i class="fas fa-chair"></i>
-                        Pilih Meja
-                        <span class="required">*</span>
-                    </label>
-                    <select name="meja_id" id="meja_id" class="form-select" required>
-                        <option value="">-- Pilih Meja --</option>
-                        @foreach($mejas as $meja)
-                            <option value="{{ $meja->id }}" {{ $meja->status == 'terisi' ? 'disabled' : '' }}>
-                                Meja {{ $meja->nomor }} 
-                                @if($meja->status == 'terisi')
-                                    (Sedang Terisi)
-                                @else
-                                    (Tersedia)
-                                @endif
-                            </option>
-                        @endforeach
-                    </select>
-                    @error('meja_id')
-                        <span class="error-message">
-                            <i class="fas fa-exclamation-circle"></i>
-                            {{ $message }}
-                        </span>
-                    @enderror
-                </div>
+        <div class="form-container">
+            {{-- Pilih Meja --}}
+            <div class="form-group">
+                <label>Pilih Meja <span class="required">*</span></label>
+                <select name="meja_id" class="form-control" required>
+                    <option value="">-- Pilih Meja --</option>
+                    @foreach($mejas as $meja)
+                        <option value="{{ $meja->id }}" {{ $meja->status == 'terisi' ? 'disabled' : '' }}>
+                            Meja {{ $meja->nomor }} 
+                            @if($meja->status == 'terisi')
+                                (Terisi)
+                            @else
+                                (Tersedia)
+                            @endif
+                        </option>
+                    @endforeach
+                </select>
+                @error('meja_id')
+                    <span class="error-message">{{ $message }}</span>
+                @enderror
+            </div>
 
-                {{-- Nama Pelanggan --}}
-                <div class="form-group">
-                    <label class="form-label">
-                        <i class="fas fa-user"></i>
-                        Nama Pelanggan
-                    </label>
-                    <input type="text" name="nama_pelanggan" id="nama_pelanggan" 
-                           class="form-input" 
-                           placeholder="Masukkan nama pelanggan (opsional)"
-                           value="{{ old('nama_pelanggan') }}">
-                    <small class="form-hint">Kosongkan jika pelanggan tidak memberikan nama</small>
-                    @error('nama_pelanggan')
-                        <span class="error-message">
-                            <i class="fas fa-exclamation-circle"></i>
-                            {{ $message }}
-                        </span>
-                    @enderror
-                </div>
+            {{-- Nama Pelanggan --}}
+            <div class="form-group">
+                <label>Nama Pelanggan</label>
+                <input type="text" name="nama_pelanggan" class="form-control" 
+                       placeholder="Masukkan nama pelanggan (opsional)"
+                       value="{{ old('nama_pelanggan') }}">
+                <small>Kosongkan jika pelanggan tidak memberikan nama</small>
+                @error('nama_pelanggan')
+                    <span class="error-message">{{ $message }}</span>
+                @enderror
+            </div>
 
-                {{-- Menu Selection --}}
-                <div class="form-group">
-                    <label class="form-label">
-                        <i class="fas fa-utensils"></i>
-                        Pilih Menu
-                        <span class="required">*</span>
-                    </label>
-                    
-                    <div class="menu-list">
-                        @foreach($menus as $menu)
-                        <div class="menu-item">
-                            <div class="menu-checkbox">
-                                <input type="checkbox" 
-                                       name="menu_id[]" 
-                                       value="{{ $menu->id }}" 
-                                       id="menu-{{ $menu->id }}"
-                                       onchange="toggleQuantity({{ $menu->id }})">
-                                <label for="menu-{{ $menu->id }}"></label>
-                            </div>
-                            
-                            <div class="menu-info">
-                                @if($menu->foto)
-                                    <div class="menu-image-small">
-                                        <img src="{{ asset('storage/' . $menu->foto) }}" alt="{{ $menu->nama }}">
-                                    </div>
-                                @else
-                                    <div class="menu-icon-small">
-                                        <i class="fas fa-utensils"></i>
-                                    </div>
-                                @endif
-                                
-                                <div class="menu-details">
-                                    <h4 class="menu-name">{{ $menu->nama }}</h4>
-                                    <span class="menu-price">Rp {{ number_format($menu->harga, 0, ',', '.') }}</span>
-                                </div>
-                            </div>
-                            
-                            <div class="menu-quantity" id="qty-{{ $menu->id }}" style="display: none;">
-                                <button type="button" class="qty-btn" onclick="decreaseQty({{ $menu->id }})">
-                                    <i class="fas fa-minus"></i>
-                                </button>
-                                <input type="number" 
-                                       name="jumlah[{{ $menu->id }}]" 
-                                       value="1" 
-                                       min="1" 
-                                       max="99"
-                                       class="qty-input"
-                                       id="input-{{ $menu->id }}"
-                                       readonly>
-                                <button type="button" class="qty-btn" onclick="increaseQty({{ $menu->id }})">
-                                    <i class="fas fa-plus"></i>
-                                </button>
-                            </div>
+            {{-- Pilih Menu --}}
+            <div class="form-group">
+                <label>Pilih Menu <span class="required">*</span></label>
+                
+                <div class="menu-list">
+                    @foreach($menus as $menu)
+                    <div class="menu-item">
+                        <div class="menu-select">
+                            <input type="checkbox" 
+                                   name="menu_id[]" 
+                                   value="{{ $menu->id }}" 
+                                   id="menu-{{ $menu->id }}"
+                                   onchange="toggleQuantity({{ $menu->id }})">
+                            <label for="menu-{{ $menu->id }}">
+                                <strong>{{ $menu->nama }}</strong>
+                                <span class="menu-price">Rp {{ number_format($menu->harga, 0, ',', '.') }}</span>
+                            </label>
                         </div>
-                        @endforeach
+                        
+                        <div class="menu-quantity" id="qty-{{ $menu->id }}" style="display: none;">
+                            <button type="button" onclick="decreaseQty({{ $menu->id }})">-</button>
+                            <input type="number" 
+                                   name="jumlah[{{ $menu->id }}]" 
+                                   value="1" 
+                                   min="1" 
+                                   max="99"
+                                   id="input-{{ $menu->id }}"
+                                   readonly>
+                            <button type="button" onclick="increaseQty({{ $menu->id }})">+</button>
+                        </div>
                     </div>
-                </div>
-
-                {{-- Form Actions --}}
-                <div class="form-actions">
-                    <a href="{{ route('pesanans.index') }}" class="btn-cancel">
-                        <i class="fas fa-times"></i>
-                        Batal
-                    </a>
-                    <button type="submit" class="btn-submit">
-                        <i class="fas fa-check"></i>
-                        Simpan Pesanan
-                    </button>
+                    @endforeach
                 </div>
             </div>
 
-            {{-- Right Section - Summary --}}
-            <div class="summary-section">
-                <div class="summary-card">
-                    <h3 class="summary-title">
-                        <i class="fas fa-receipt"></i>
-                        Ringkasan Pesanan
-                    </h3>
-                    
-                    <div class="summary-empty" id="summaryEmpty">
-                        <i class="fas fa-shopping-cart"></i>
-                        <p>Belum ada menu dipilih</p>
-                    </div>
-
-                    <div class="summary-content" id="summaryContent" style="display: none;">
-                        <div class="summary-items" id="summaryItems">
-                            <!-- Items will be added here via JS -->
-                        </div>
-                        
-                        <div class="summary-divider"></div>
-                        
-                        <div class="summary-total">
-                            <span>Total</span>
-                            <span class="total-amount" id="totalAmount">Rp 0</span>
-                        </div>
-                    </div>
+            {{-- Summary --}}
+            <div class="summary-box">
+                <h3>Ringkasan Pesanan</h3>
+                <div id="summaryContent">
+                    <p class="empty-text">Belum ada menu dipilih</p>
                 </div>
-
-                <div class="info-card">
-                    <h4><i class="fas fa-info-circle"></i> Informasi</h4>
-                    <ul>
-                        <li>Pilih meja yang tersedia</li>
-                        <li>Centang menu yang dipesan</li>
-                        <li>Atur jumlah setiap menu</li>
-                        <li>Pastikan pesanan sudah sesuai sebelum disimpan</li>
-                    </ul>
+                <div class="summary-total" id="summaryTotal" style="display: none;">
+                    <strong>Total:</strong>
+                    <strong id="totalAmount">Rp 0</strong>
                 </div>
+            </div>
+
+            {{-- Form Actions --}}
+            <div class="form-actions">
+                <a href="{{ route('pesanans.index') }}" class="btn-cancel">Batal</a>
+                <button type="submit" class="btn-submit">Simpan Pesanan</button>
             </div>
         </div>
     </form>
@@ -182,495 +103,276 @@
 
 <style>
     .pesanan-create-container {
-        max-width: 1400px;
+        max-width: 800px;
         margin: 0 auto;
+        padding: 20px;
     }
 
-    /* Page Header */
+    /* Header */
     .page-header {
-        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #ddd;
     }
 
-    .header-left {
-        display: flex;
-        align-items: center;
-        gap: 20px;
+    .page-header h1 {
+        font-size: 24px;
+        margin: 0;
+        color: #333;
     }
 
     .btn-back {
-        width: 45px;
-        height: 45px;
-        border-radius: 12px;
-        background: white;
-        border: 2px solid #e2e8f0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #64748b;
+        background: #6c757d;
+        color: white;
+        padding: 8px 16px;
         text-decoration: none;
-        transition: all 0.3s ease;
+        border-radius: 4px;
+        font-size: 14px;
     }
 
     .btn-back:hover {
-        background: #667eea;
+        background: #5a6268;
         color: white;
-        border-color: #667eea;
-        transform: translateX(-3px);
     }
 
-    .page-title {
-        font-size: 32px;
-        font-weight: 700;
-        color: #1e293b;
-        margin: 0;
-    }
-
-    .page-subtitle {
-        color: #64748b;
-        font-size: 14px;
-        margin: 5px 0 0 0;
-    }
-
-    /* Form Layout */
-    .form-layout {
-        display: grid;
-        grid-template-columns: 1fr 400px;
-        gap: 30px;
-    }
-
-    .form-section {
+    /* Form */
+    .form-container {
         background: white;
-        border-radius: 20px;
-        padding: 35px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 25px;
     }
 
-    /* Form Groups */
     .form-group {
-        margin-bottom: 30px;
+        margin-bottom: 20px;
     }
 
-    .form-label {
-        display: flex;
-        align-items: center;
-        gap: 8px;
+    .form-group label {
+        display: block;
         font-weight: 600;
-        color: #1e293b;
-        margin-bottom: 10px;
+        color: #333;
+        margin-bottom: 8px;
         font-size: 14px;
-    }
-
-    .form-label i {
-        color: #667eea;
     }
 
     .required {
-        color: #ef4444;
+        color: #dc3545;
     }
 
-    .form-select,
-    .form-input {
+    .form-control {
         width: 100%;
-        padding: 14px 16px;
-        border: 2px solid #e2e8f0;
-        border-radius: 12px;
-        font-size: 15px;
-        transition: all 0.3s ease;
-        font-family: inherit;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
     }
 
-    .form-select:focus,
-    .form-input:focus {
+    .form-control:focus {
         outline: none;
-        border-color: #667eea;
-        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        border-color: #999;
     }
 
-    .form-select option:disabled {
-        color: #94a3b8;
+    .form-control option:disabled {
+        color: #999;
     }
 
-    .form-hint {
+    small {
         display: block;
-        color: #94a3b8;
+        color: #666;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .error-message {
+        display: block;
+        color: #dc3545;
         font-size: 13px;
-        margin-top: 8px;
+        margin-top: 5px;
     }
 
     /* Menu List */
     .menu-list {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        max-height: 500px;
+        max-height: 400px;
         overflow-y: auto;
-        padding-right: 10px;
-    }
-
-    .menu-list::-webkit-scrollbar {
-        width: 6px;
-    }
-
-    .menu-list::-webkit-scrollbar-track {
-        background: #f1f5f9;
-        border-radius: 3px;
-    }
-
-    .menu-list::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 3px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 10px;
     }
 
     .menu-item {
         display: flex;
+        justify-content: space-between;
         align-items: center;
-        gap: 15px;
-        padding: 15px;
-        border: 2px solid #e2e8f0;
-        border-radius: 12px;
-        transition: all 0.3s ease;
-        background: white;
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .menu-item:last-child {
+        border-bottom: none;
     }
 
     .menu-item:hover {
-        border-color: #667eea;
-        background: #f8fafc;
+        background: #f8f9fa;
     }
 
-    /* Custom Checkbox */
-    .menu-checkbox {
-        position: relative;
+    .menu-select {
+        flex: 1;
     }
 
-    .menu-checkbox input[type="checkbox"] {
-        position: absolute;
-        opacity: 0;
+    .menu-select input[type="checkbox"] {
+        margin-right: 10px;
+        width: 18px;
+        height: 18px;
         cursor: pointer;
     }
 
-    .menu-checkbox label {
+    .menu-select label {
+        display: inline;
+        cursor: pointer;
+        font-weight: normal;
+        margin: 0;
+    }
+
+    .menu-select strong {
+        color: #333;
         display: block;
-        width: 24px;
-        height: 24px;
-        border: 2px solid #cbd5e1;
-        border-radius: 6px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        position: relative;
-    }
-
-    .menu-checkbox input[type="checkbox"]:checked + label {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border-color: #667eea;
-    }
-
-    .menu-checkbox input[type="checkbox"]:checked + label::after {
-        content: '\f00c';
-        font-family: 'Font Awesome 5 Free';
-        font-weight: 900;
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        color: white;
-        font-size: 12px;
-    }
-
-    /* Menu Info */
-    .menu-info {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex: 1;
-    }
-
-    .menu-image-small {
-        width: 50px;
-        height: 50px;
-        border-radius: 8px;
-        overflow: hidden;
-    }
-
-    .menu-image-small img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .menu-icon-small {
-        width: 50px;
-        height: 50px;
-        border-radius: 8px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-size: 20px;
-    }
-
-    .menu-details {
-        flex: 1;
-    }
-
-    .menu-name {
-        font-size: 15px;
-        font-weight: 600;
-        color: #1e293b;
-        margin: 0 0 5px 0;
+        margin-bottom: 3px;
     }
 
     .menu-price {
-        font-size: 14px;
-        font-weight: 700;
-        color: #667eea;
+        color: #28a745;
+        font-weight: 600;
+        font-size: 13px;
     }
 
-    /* Quantity Controls */
+    /* Quantity */
     .menu-quantity {
         display: flex;
         align-items: center;
         gap: 8px;
-        background: #f8fafc;
-        padding: 5px;
-        border-radius: 8px;
     }
 
-    .qty-btn {
-        width: 32px;
-        height: 32px;
-        border: none;
+    .menu-quantity button {
+        width: 30px;
+        height: 30px;
+        border: 1px solid #ddd;
         background: white;
-        color: #667eea;
-        border-radius: 6px;
         cursor: pointer;
-        transition: all 0.3s ease;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        border-radius: 4px;
+        font-weight: bold;
     }
 
-    .qty-btn:hover {
-        background: #667eea;
-        color: white;
+    .menu-quantity button:hover {
+        background: #f8f9fa;
     }
 
-    .qty-input {
+    .menu-quantity input {
         width: 50px;
-        height: 32px;
         text-align: center;
-        border: none;
-        background: white;
-        border-radius: 6px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 5px;
         font-weight: 600;
-        color: #1e293b;
-        font-size: 14px;
     }
 
-    /* Form Actions */
-    .form-actions {
-        display: flex;
-        gap: 15px;
-        justify-content: flex-end;
-        margin-top: 30px;
-        padding-top: 25px;
-        border-top: 2px solid #f1f5f9;
-    }
-
-    .btn-cancel,
-    .btn-submit {
-        padding: 14px 32px;
-        border-radius: 12px;
-        font-weight: 600;
-        font-size: 15px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        border: none;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        text-decoration: none;
-    }
-
-    .btn-cancel {
-        background: white;
-        color: #64748b;
-        border: 2px solid #e2e8f0;
-    }
-
-    .btn-cancel:hover {
-        background: #f8fafc;
-        border-color: #cbd5e1;
-        transform: translateY(-2px);
-    }
-
-    .btn-submit {
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-        color: white;
-        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
-    }
-
-    .btn-submit:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
-    }
-
-    /* Summary Section */
-    .summary-section {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    .summary-card {
-        background: white;
-        border-radius: 20px;
-        padding: 30px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    }
-
-    .summary-title {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 18px;
-        font-weight: 700;
-        color: #1e293b;
+    /* Summary Box */
+    .summary-box {
+        background: #f8f9fa;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 20px;
         margin-bottom: 20px;
     }
 
-    .summary-title i {
-        color: #667eea;
+    .summary-box h3 {
+        font-size: 16px;
+        margin: 0 0 15px 0;
+        color: #333;
     }
 
-    .summary-empty {
+    .empty-text {
+        color: #666;
         text-align: center;
-        padding: 40px 20px;
-        color: #94a3b8;
-    }
-
-    .summary-empty i {
-        font-size: 48px;
-        margin-bottom: 15px;
-        opacity: 0.5;
-    }
-
-    .summary-empty p {
-        margin: 0;
+        margin: 20px 0;
         font-size: 14px;
-    }
-
-    .summary-items {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        margin-bottom: 20px;
     }
 
     .summary-item {
         display: flex;
         justify-content: space-between;
-        align-items: start;
-        padding: 12px;
-        background: #f8fafc;
-        border-radius: 10px;
-    }
-
-    .summary-item-info {
-        flex: 1;
-    }
-
-    .summary-item-name {
-        font-weight: 600;
-        color: #1e293b;
-        font-size: 14px;
-        margin-bottom: 4px;
-    }
-
-    .summary-item-qty {
-        font-size: 13px;
-        color: #64748b;
-    }
-
-    .summary-item-price {
-        font-weight: 700;
-        color: #667eea;
+        padding: 8px 0;
+        border-bottom: 1px solid #dee2e6;
         font-size: 14px;
     }
 
-    .summary-divider {
-        height: 2px;
-        background: #e2e8f0;
-        margin: 20px 0;
+    .summary-item:last-child {
+        border-bottom: none;
     }
 
     .summary-total {
         display: flex;
         justify-content: space-between;
-        align-items: center;
-        padding: 15px;
-        background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
-        border-radius: 12px;
-        font-size: 18px;
-        font-weight: 700;
-    }
-
-    .total-amount {
-        color: #667eea;
-        font-size: 22px;
-    }
-
-    /* Info Card */
-    .info-card {
-        background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
-        border-radius: 16px;
-        padding: 20px;
-    }
-
-    .info-card h4 {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        color: #667eea;
+        padding: 15px 0 0 0;
+        border-top: 2px solid #ddd;
+        margin-top: 10px;
         font-size: 16px;
-        margin-bottom: 15px;
+        color: #333;
     }
 
-    .info-card ul {
-        margin: 0;
-        padding-left: 20px;
+    .summary-total #totalAmount {
+        color: #28a745;
     }
 
-    .info-card li {
-        color: #64748b;
-        font-size: 13px;
-        line-height: 1.8;
-    }
-
-    /* Error Message */
-    .error-message {
+    /* Form Actions */
+    .form-actions {
         display: flex;
-        align-items: center;
-        gap: 6px;
-        color: #ef4444;
-        font-size: 13px;
-        margin-top: 8px;
+        gap: 10px;
+        justify-content: flex-end;
+        padding-top: 20px;
+        border-top: 1px solid #ddd;
+    }
+
+    .btn-cancel,
+    .btn-submit {
+        padding: 10px 24px;
+        border-radius: 4px;
+        font-weight: 500;
+        cursor: pointer;
+        border: none;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .btn-cancel {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-cancel:hover {
+        background: #5a6268;
+        color: white;
+    }
+
+    .btn-submit {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-submit:hover {
+        background: #218838;
     }
 
     /* Responsive */
-    @media (max-width: 1024px) {
-        .form-layout {
-            grid-template-columns: 1fr;
-        }
-
-        .summary-section {
-            order: -1;
-        }
-    }
-
     @media (max-width: 768px) {
-        .form-section {
-            padding: 25px;
+        .pesanan-create-container {
+            padding: 15px;
+        }
+
+        .form-container {
+            padding: 20px;
         }
 
         .form-actions {
@@ -680,11 +382,13 @@
         .btn-cancel,
         .btn-submit {
             width: 100%;
-            justify-content: center;
+            text-align: center;
         }
 
         .menu-item {
-            flex-wrap: wrap;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
         }
 
         .menu-quantity {
@@ -741,9 +445,8 @@
 
     // Update summary
     function updateSummary() {
-        const summaryEmpty = document.getElementById('summaryEmpty');
         const summaryContent = document.getElementById('summaryContent');
-        const summaryItems = document.getElementById('summaryItems');
+        const summaryTotal = document.getElementById('summaryTotal');
         const totalAmount = document.getElementById('totalAmount');
         
         let selectedMenus = [];
@@ -768,27 +471,21 @@
         
         // Update display
         if (selectedMenus.length === 0) {
-            summaryEmpty.style.display = 'block';
-            summaryContent.style.display = 'none';
+            summaryContent.innerHTML = '<p class="empty-text">Belum ada menu dipilih</p>';
+            summaryTotal.style.display = 'none';
         } else {
-            summaryEmpty.style.display = 'none';
-            summaryContent.style.display = 'block';
-            
-            // Build items HTML
             let itemsHTML = '';
             selectedMenus.forEach(item => {
                 itemsHTML += `
                     <div class="summary-item">
-                        <div class="summary-item-info">
-                            <div class="summary-item-name">${item.nama}</div>
-                            <div class="summary-item-qty">${item.qty} × Rp ${formatRupiah(item.harga)}</div>
-                        </div>
-                        <div class="summary-item-price">Rp ${formatRupiah(item.subtotal)}</div>
+                        <span>${item.nama} (${item.qty}x)</span>
+                        <span>Rp ${formatRupiah(item.subtotal)}</span>
                     </div>
                 `;
             });
             
-            summaryItems.innerHTML = itemsHTML;
+            summaryContent.innerHTML = itemsHTML;
+            summaryTotal.style.display = 'flex';
             totalAmount.textContent = 'Rp ' + formatRupiah(total);
         }
     }
